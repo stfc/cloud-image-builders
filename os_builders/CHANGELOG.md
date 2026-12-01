@@ -8,10 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased:
 
 ### Added:
+ 
 
 ### Fixed:
 
+- Issue with "in_container" variable not defined when building capi images - set as extra variable in common_vars.yaml
+
 ### Changed:
+
+- Remove CAPI v1.33 as it is eol
+- Bump v1.34.11 -> v.1.34.13 (now eol)
+- Bump v1.35.8 -> v1.35.11
+- Bump v.1.36.4 -> v/1.36.7
 
 ### Removed:
 
