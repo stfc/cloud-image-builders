@@ -1,7 +1,7 @@
 {
     "extra_debs": "nfs-common open-iscsi",
     "node_custom_roles_post": "vm_baseline containerd image_fixes",
-    "source_image":  "",
+    "source_image": "",
     "source_image_filter_name": "ubuntu-jammy-22.04-nogui",
     "flavor": "l3.nano",
     "volume_size": "50",
@@ -10,5 +10,6 @@
     "floating_ip_network": "",
     "goss_inspect_mode": "true",
     "image_name": "capi-{{user `build_name`}}-kube-{{user `kubernetes_semver`}}",
-    "image_visibility": "private"
+    "image_visibility": "private",
+    "ansible_extra_vars": "{\"in_container\": false}"
 }
