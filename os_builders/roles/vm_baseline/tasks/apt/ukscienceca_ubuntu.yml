@@ -1,0 +1,29 @@
+- name: Install required package
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+  become: true
+
+- name: Add EU Grid PMA repo
+  ansible.builtin.deb822_repository:
+    name: eu-grid-pma
+    uris: http://repository.egi.eu/sw/production/cas/1/current
+    signed_by: "https://dist.eugridpma.info/distribution/igtf/current/GPG-KEY-EUGridPMA-RPM-4"
+    suites: egi-igtf
+    components: core
+    state: present
+  become: true
+
+# 2007 and 2B certs expires Oct 30 2027
+- name: Install UK eScience roots
+  ansible.builtin.apt:
+    name:
+      # 2007 and 2B certs expires Oct 30 2027
+      - ca-ukescienceroot-2007
+      - ca-ukescienceca-2b
+      # 2026 and 3B certs expire Mar 31 2046
+      - ca-ukescienceroot-2026
+      - ca-ukescienceca-3b
+    state: present
+    update_cache: true  # This one is required as we've just added a new repo and need to update the cache to see the new packages
+  become: true

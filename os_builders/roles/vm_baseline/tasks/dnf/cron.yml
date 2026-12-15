@@ -1,0 +1,5 @@
+- name: Install cron on RL
+  ansible.builtin.package:
+    name: "cronie"
+    state: present
+  become: true

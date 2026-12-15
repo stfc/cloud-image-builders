@@ -2,7 +2,6 @@
   ansible.builtin.apt:
     name: libpam-pwquality
     state: present
-    update_cache: true
   become: true
   when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"] == "22"
 
@@ -10,7 +9,6 @@
   ansible.builtin.apt:
     name: libpwquality-tools
     state: present
-    update_cache: true
   become: true
   when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"] != "22"
 

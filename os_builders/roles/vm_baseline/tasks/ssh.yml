@@ -95,13 +95,10 @@
     mode: 0700
   become: true
 
-# ensure that cron is installed
-- include_tasks: cron.yml
-
 - name: Update admin keys periodically
   ansible.builtin.cron:
     name: "update_admin_keys"
-    minute: 0
-    hour: 7
+    special_time: daily
+    user: root
     job: "/usr/local/sbin/update_keys.sh"
   become: true
