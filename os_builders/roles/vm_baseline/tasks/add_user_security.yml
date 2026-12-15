@@ -4,15 +4,15 @@
     state: present
     update_cache: true
   become: true
-  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"]== "22"
+  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"] == "22"
 
-- name: Install pwquality on Ubuntu 24.04
+- name: Install pwquality on Ubuntu 24.04+
   ansible.builtin.apt:
     name: libpwquality-tools
     state: present
     update_cache: true
   become: true
-  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"]== "24"
+  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts["distribution_major_version"] != "22"
 
 - name: Update pam-auth
   ansible.builtin.command: pam-auth-update --enable capability systemd unix pwquality
