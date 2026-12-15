@@ -5,24 +5,58 @@
   when: ansible_facts['distribution'] == "Ubuntu"
   become: true
 
-- name: Install wazuh on Ubuntu
-  ansible.builtin.include_tasks: wazuh/install_wazuh_ubuntu.yml
-  when: ansible_facts['distribution'] == "Ubuntu"
-
-- name: Install python3 on Rocky8 for Wazuh
-  ansible.builtin.package:
-    name: python3
-    state: present
-    update_cache: true
-  when: ansible_facts['distribution'] == "Rocky" and ansible_facts["distribution_major_version"]== "8"
+- name: Check if enrich script exists
+  ansible.builtin.stat:
+    path: "/var/ossec/bin/enrich-wazuh-agent.py"
   become: true
+  register: enrich_script
 
-- name: Install wazuh on Rocky
-  ansible.builtin.include_tasks: wazuh/install_wazuh_rocky.yml
-  when: ansible_facts['distribution'] == "Rocky"
+  # We need to potentially fix-up the enrich script before trying to install Wazuh
+  # else it could fail the install configure step deadlocking everything.
+  # But equally if we never installed wazuh before we need to skip this step...
+- name: Update wazuh client enrichment script if it exists
+  copy:
+    src: "wazuh/enrich-wazuh-agent.py"
+    dest: "/var/ossec/bin/enrich-wazuh-agent.py"
+    owner: root
+    group: wazuh
+    mode: 0754
+  become: true
+  when: enrich_script.stat.exists
+
+# Install after we inject config, in-case there's an error in existing config
+# that prevents the service from starting
+- name: Install wazuh
+  block:
+
+  - name: Install wazuh on Ubuntu
+    ansible.builtin.include_tasks: wazuh/install_wazuh_ubuntu.yml
+    when: ansible_facts['distribution'] == "Ubuntu"
+
+  - name: Install python3 on Rocky8 for Wazuh
+    ansible.builtin.package:
+      name: python3
+      state: present
+      update_cache: true
+    when: ansible_facts['distribution'] == "Rocky" and ansible_facts["distribution_major_version"]== "8"
+    become: true
+
+  - name: Install wazuh on Rocky 9+
+    ansible.builtin.include_tasks: wazuh/install_wazuh_rocky.yml
+    when: ansible_facts['distribution'] == "Rocky"
+
 
 - name: configure wazuh-agent
   block:
+    - name: Install drop-in sudo file for Wazuh for cloud-init query
+      copy:
+        src: "wazuh/wazuh-agent-sudoers"
+        dest: "/etc/sudoers.d/wazuh-agent"
+        owner: root
+        group: root
+        mode: 0440
+      become: true
+
     - name: build wazuh groups list
       set_fact:
         wazuh_groups:

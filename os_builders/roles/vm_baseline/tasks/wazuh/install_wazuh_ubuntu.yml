@@ -19,7 +19,6 @@
   ansible.builtin.apt:
     name: wazuh-agent=4.14.*
     state: present
-    allow_downgrade: true
     update_cache: yes
   become: true
 
