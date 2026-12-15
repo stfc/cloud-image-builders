@@ -8,10 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased:
 
 ### Added:
+- Ensure dnf-automatic or unattended-upgrades is installed, configured and enabled explicitly for security updates in baseline. [#280](https://github.com/stfc/cloud-image-builders/pull/280)
 
 ### Fixed:
+- Install pwquality on all Ubuntu images, including 26.04 .[#280](https://github.com/stfc/cloud-image-builders/pull/280)
+- Avoid running apt update repeadtedly in the same role by running it once at the start once. [#280](https://github.com/stfc/cloud-image-builders/pull/280)
 
 ### Changed:
+- Cron job to update admin SSH keys now runs daily to spread load instead of at 07:00. [#280](https://github.com/stfc/cloud-image-builders/pull/280)
 
 ### Removed:
 
