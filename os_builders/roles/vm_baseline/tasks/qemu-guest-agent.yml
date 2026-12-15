@@ -5,7 +5,7 @@
   become: true
 
 - name: Enable Qemu Guest Agent
-  ansible.builtin.systemd_service:
+  ansible.builtin.systemd:
     name: qemu-guest-agent.service
     enabled: true
   become: true
