@@ -1,0 +1,2 @@
+wazuh ALL=(ALL) NOPASSWD: /usr/bin/cloud-init query ds
+wazuh ALL=(ALL) NOPASSWD: /usr/bin/cloud-init query v1
