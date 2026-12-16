@@ -1,0 +1,39 @@
+- name: Install dnf-automatic
+  ansible.builtin.package:
+    name: dnf-automatic
+    state: present
+  become: true
+
+# Unfortunately we don't get /etc/dnf/automatic.d directory until DNF5+ (RL11+) so we have to do a lot of lineinfile manipulation...
+- name: Configure dnf-automatic for DNF-4
+  block:
+    - name: Modify automatic.conf to only pull security updates if unconfigured by user
+      # We want to respect the user's choice if they decide they want to go for upgrade_type=default
+      # unfortunately without a drop-in file we have to use a marker instead
+      ansible.builtin.lineinfile:
+        path: /etc/dnf/automatic.conf
+        regexp: '^upgrade_type = default$'
+        line: 'upgrade_type = security  # You can change this to upgrade_type = default - but need to keep a trailing comment to avoid revertion by ansible'
+        backup: false
+      become: true
+
+    - name: Ensure apply and download are unconditionally set to yes
+      ansible.builtin.lineinfile:
+        path: /etc/dnf/automatic.conf
+        line: '{{ item }} = yes'
+        # Intentionally greedy matcher which will replace any targetted lines with our desired value
+        regexp: '^{{ item }} = .*'
+        # Or append to the end of the file if it doesn't exist
+        insertafter: EOF
+      become: true
+      with_items:
+        - apply_updates
+        - download_updates
+
+- name: Ensure dnf-automatic.timer is enabled and started
+  ansible.builtin.systemd:
+    name: dnf-automatic.timer
+    enabled: true
+    state: started
+  become: true
+  when: not vm_baseline_in_container

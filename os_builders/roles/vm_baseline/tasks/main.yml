@@ -9,19 +9,19 @@
   ansible.builtin.set_fact:
     vm_baseline_in_container: "{{ vm_baseline_in_container_check.stdout == '0::/' }}"
 
-- include_tasks: yum-repos.yml
-  when: ansible_facts['os_family']  == "RedHat"
-- include_tasks: cron.yml
-- include_tasks: locale.yml
+- include_tasks: dnf/main.yml
+  when: ansible_facts['os_family'] == "RedHat"
 
+- include_tasks: apt/main.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- include_tasks: locale.yml
 - include_tasks: ssh.yml
 - include_tasks: rsyslog.yml
 - include_tasks: wazuh.yml
 
 # Include Pakiti last, so it will report on the state of a complete system
-- include_tasks: ukescienceca.yml
 - include_tasks: pakiti.yml
 - include_tasks: qemu-guest-agent.yml
 
 - include_tasks: disable_selinux.yml
-- include_tasks: add_user_security.yml

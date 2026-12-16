@@ -1,0 +1,6 @@
+- name: Install cron on Ubuntu
+  ansible.builtin.package:
+    name: "cron"
+    state: present
+  when: ansible_facts['distribution'] == "Ubuntu"
+  become: true

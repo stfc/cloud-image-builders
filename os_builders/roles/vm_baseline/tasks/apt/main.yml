@@ -1,0 +1,11 @@
+# Update cache once, so all subsequent apt tasks don't need to update cache individually
+- name: Update cache once if it's older than 1 hour
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+- include_tasks: cron.yml
+- include_tasks: pwquality.yml
+- include_tasks: ukscienceca_ubuntu.yml
+- include_tasks: unattended-upgrade.yml

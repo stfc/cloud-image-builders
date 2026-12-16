@@ -1,0 +1,25 @@
+// Cloud specific overrides with descriptions
+
+// Note: If you want to further change the behaviour use an additional drop-in file instead
+// of modifying this one
+
+// Ensure we always upgrade in the smallest possible chunks so that
+// they can be interrupted with SIGTERM. This makes the upgrade
+// a bit slower but it has the benefit that shutdown while a upgrade
+// is running is possible (with a small delay)
+Unattended-Upgrade::MinimalSteps "true";
+
+// Remove unused automatically installed kernel-related packages
+// This avoids polluting vulnerability reports with old kernel packages that are no longer used and
+// are not needed for booting the system.
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+
+// Enable logging to syslog, overriden to true for compliance and auditing via rsyslog
+// or via journalctl -u unattended-upgrades.service
+Unattended-Upgrade::SyslogEnable "true";
+
+// This option controls whether the development release of Ubuntu will be
+// upgraded automatically. As unlikely as it is to have users running
+// development releases, this option is enabled to true instead of auto
+// so we know they're getting updates
+Unattended-Upgrade::DevRelease "true";
