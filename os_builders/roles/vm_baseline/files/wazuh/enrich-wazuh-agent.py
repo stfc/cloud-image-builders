@@ -26,6 +26,15 @@ def dict_to_xml(tag, d):
     return elem
 
 
+def _run_command(command: str) -> str:
+    try:
+        output = subprocess.check_output(command, shell=True, stderr=subprocess.STDOUT)
+        return output.decode("utf-8").strip()
+    except subprocess.CalledProcessError as e:
+        print(f"Command '{command}' failed with exit code {e.returncode}")
+        raise RuntimeError(f"{e.output.decode('utf-8')}")
+
+
 # Open template config file
 with open(source) as sourcefile:
     ossec_string = sourcefile.read()
@@ -59,40 +68,37 @@ ossec_xml = ossec_conf.getroot()
 
 agent_hostname = socket.getfqdn()
 
-# Check if the host is an OpenStack VM
-instance_data_path = "/run/cloud-init/instance-data.json"
+# Check if the host is an OpenStack VM, exit if not
+if not os.path.exists("/usr/bin/cloud-init"):
+    if "status: done" not in _run_command("cloud-init status -w"):
+        print("Cloud-init status is not 'status: done', assuming is not an OpenStack VM")
+        os.exit(0)
 
-if os.path.exists(instance_data_path):
-    with open(instance_data_path, "r") as file:
-        instance_data = json.load(file)
+# https://docs.cloud-init.io/en/19.3/topics/instancedata.html
+# These fields are sensitive, so we need to escalate using the whitelisted command
+v1_data = json.loads(_run_command("sudo -n cloud-init query v1"))
+cloud_init_metadata = {
+    "uuid": v1_data.get("instance_id"),
+    "hostname": v1_data.get("local_hostname"),
+    "distro": v1_data.get("distro", "unknown"),
+    "distro_version": v1_data.get("distro_version", "unknown"),
+}
 
-    # https://docs.cloud-init.io/en/19.3/topics/instancedata.html
-    v1_data = instance_data.get("v1", {})
-    cloud_init_metadata = {
-        "uuid": v1_data.get("instance_id"),
-        "hostname": v1_data.get("local_hostname"),
-        "distro": v1_data.get("distro", "unknown"),
-        "distro_version": v1_data.get("distro_version", "unknown"),
-    }
+# Openstack specific fields not available on generic cloud-init metadata yet
+ds_data = json.loads(_run_command("sudo -n cloud-init query ds"))
+instance_data = {
+    "instance-type": ds_data.get("instance-type"),
+    "project_id": ds_data.get("meta_data").get("project_id"),
+}
 
-    # Openstack specific fields not available on generic cloud-init metadata yet
-    ds_data = instance_data.get("ds", {})
-    instance_data = {
-        "instance-type": ds_data.get("instance-type"),
-        "project_id": ds_data.get("meta_data").get("project_id"),
-    }
+openstack_metadata = {**cloud_init_metadata, **instance_data}
 
-    openstack_metadata = {**cloud_init_metadata, **instance_data}
+for vm_attr, vm_value in openstack_metadata.items():
+    labels_conf["openstack." + vm_attr] = vm_value
 
-    for vm_attr, vm_value in openstack_metadata.items():
-        labels_conf["openstack." + vm_attr] = vm_value
+# Append the VM UUID so we can uniquely identify the VM in Wazuh
+agent_hostname = agent_hostname + "-" + openstack_metadata["uuid"]
 
-    # Append the VM UUID so we can uniquely identify the VM in Wazuh
-    agent_hostname = agent_hostname + "-" + openstack_metadata["uuid"]
-else:
-    print(
-        "Not an OpenStack VM, /run/cloud-init/instance-data.json does not exist, skipping OpenStack metadata"
-    )
 
 if os.path.exists("/etc/ccm.conf"):
     print("Is Quattor Managed")
